@@ -1,0 +1,340 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  color: #fff;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.container {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+header h1 {
+  font-size: 2.2rem;
+  background: linear-gradient(90deg, #00d4ff, #7b2ff7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.main-content {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+}
+
+@media (max-width: 1200px) {
+  .main-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+.canvas-wrapper {
+  position: relative;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 15px;
+  padding: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.canvas-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+}
+
+.canvas-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+}
+
+#backgroundLayer {
+  background: linear-gradient(180deg, #0a0a1a 0%, #1a1a3a 100%);
+  z-index: 1;
+}
+
+#vortexLayer {
+  z-index: 2;
+  pointer-events: none;
+}
+
+#bladeLayer {
+  z-index: 3;
+  pointer-events: none;
+}
+
+#aeroLayer {
+  z-index: 4;
+  pointer-events: none;
+}
+
+#uiLayer {
+  z-index: 5;
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  margin-top: 15px;
+  font-size: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-color {
+  width: 20px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.panel {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 15px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.panel h2 {
+  font-size: 1.1rem;
+  margin-bottom: 15px;
+  color: #00d4ff;
+  border-bottom: 2px solid rgba(0, 212, 255, 0.3);
+  padding-bottom: 8px;
+}
+
+.control-group {
+  margin-bottom: 15px;
+}
+
+.control-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  color: #aaa;
+}
+
+.control-group .value-display {
+  float: right;
+  color: #00d4ff;
+  font-weight: bold;
+}
+
+input[type="range"] {
+  width: 100%;
+  height: 6px;
+  -webkit-appearance: none;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(135deg, #00d4ff, #7b2ff7);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.status-display {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.status-item {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 10px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.status-item .label {
+  font-size: 0.7rem;
+  color: #888;
+  text-transform: uppercase;
+}
+
+.status-item .value {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #00d4ff;
+}
+
+.flutter-status {
+  padding: 12px;
+  border-radius: 10px;
+  text-align: center;
+  font-weight: bold;
+  margin-bottom: 15px;
+  transition: all 0.3s;
+  font-size: 0.95rem;
+}
+
+.flutter-status.stable {
+  background: rgba(0, 255, 100, 0.2);
+  border: 2px solid #00ff64;
+  color: #00ff64;
+}
+
+.flutter-status.warning {
+  background: rgba(255, 200, 0, 0.2);
+  border: 2px solid #ffc800;
+  color: #ffc800;
+}
+
+.flutter-status.danger {
+  background: rgba(255, 50, 50, 0.2);
+  border: 2px solid #ff3232;
+  color: #ff3232;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.btn-group {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+button {
+  flex: 1;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: bold;
+  transition: all 0.3s;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #00d4ff, #7b2ff7);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 212, 255, 0.4);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.snapshot-list {
+  max-height: 180px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.snapshot-item {
+  padding: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.snapshot-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.snapshot-item:last-child {
+  border-bottom: none;
+}
+
+.flutter-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.flutter-indicator.stable {
+  background: #00ff64;
+}
+
+.flutter-indicator.danger {
+  background: #ff3232;
+}
+
+.info-panel {
+  margin-top: 15px;
+  font-size: 0.75rem;
+  color: #888;
+  line-height: 1.6;
+}
+
+.spectrum-panel {
+  margin-top: 15px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.spectrum-canvas {
+  width: 100%;
+  height: 100px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-top: 8px;
+  font-size: 0.75rem;
+}
+
+.modal-info div {
+  background: rgba(0, 212, 255, 0.1);
+  padding: 5px;
+  border-radius: 4px;
+  text-align: center;
+}

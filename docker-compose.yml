@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  ssr-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: flutter-ssr
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    volumes:
+      - ./flutter_sim.db:/app/flutter_sim.db
+    networks:
+      - flutter-network
+    depends_on:
+      - api-server
+
+  api-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: flutter-api
+    restart: unless-stopped
+    command: node server/api-server.js
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+    volumes:
+      - ./flutter_sim.db:/app/flutter_sim.db
+    networks:
+      - flutter-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: flutter-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./dist:/var/www/flutter-simulation/dist:ro
+    depends_on:
+      - ssr-server
+      - api-server
+    networks:
+      - flutter-network
+
+networks:
+  flutter-network:
+    driver: bridge

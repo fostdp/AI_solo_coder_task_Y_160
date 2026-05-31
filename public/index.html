@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>风力发电机叶片颤振模拟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #00d4ff, #7b2ff7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+        }
+
+        .canvas-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            border-radius: 10px;
+            background: linear-gradient(180deg, #0a0a1a 0%, #1a1a3a 100%);
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .panel h2 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #00d4ff;
+            border-bottom: 2px solid rgba(0, 212, 255, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        .control-group .value-display {
+            float: right;
+            color: #00d4ff;
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #00d4ff, #7b2ff7);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .status-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .status-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .status-item .label {
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        .status-item .value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        .flutter-status {
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .flutter-status.stable {
+            background: rgba(0, 255, 100, 0.2);
+            border: 2px solid #00ff64;
+            color: #00ff64;
+        }
+
+        .flutter-status.warning {
+            background: rgba(255, 200, 0, 0.2);
+            border: 2px solid #ffc800;
+            color: #ffc800;
+        }
+
+        .flutter-status.danger {
+            background: rgba(255, 50, 50, 0.2);
+            border: 2px solid #ff3232;
+            color: #ff3232;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4ff, #7b2ff7);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .snapshot-list {
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .snapshot-item {
+            padding: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .snapshot-item:last-child {
+            border-bottom: none;
+        }
+
+        .snapshot-item .flutter-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .snapshot-item .flutter-indicator.stable {
+            background: #00ff64;
+        }
+
+        .snapshot-item .flutter-indicator.danger {
+            background: #ff3232;
+        }
+
+        .info-panel {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #888;
+            line-height: 1.6;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            font-size: 0.85rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        @media (max-width: 1000px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>风力发电机叶片颤振模拟</h1>
+        </header>
+
+        <div class="main-content">
+            <div class="canvas-container">
+                <canvas id="simulationCanvas" width="900" height="600"></canvas>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #00d4ff;"></div>
+                        <span>叶片截面</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ff6b6b;"></div>
+                        <span>升力矢量</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ffd93d;"></div>
+                        <span>阻力矢量</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #6bcb77;"></div>
+                        <span>尾流涡街</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>控制参数</h2>
+                
+                <div class="control-group">
+                    <label>
+                        风速
+                        <span class="value-display" id="windSpeedValue">10 m/s</span>
+                    </label>
+                    <input type="range" id="windSpeed" min="0" max="50" step="0.5" value="10">
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        攻角
+                        <span class="value-display" id="angleOfAttackValue">5°</span>
+                    </label>
+                    <input type="range" id="angleOfAttack" min="-15" max="30" step="0.5" value="5">
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        结构阻尼
+                        <span class="value-display" id="dampingValue">0.05</span>
+                    </label>
+                    <input type="range" id="damping" min="0.01" max="0.2" step="0.01" value="0.05">
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        自然频率
+                        <span class="value-display" id="naturalFreqValue">2.0 Hz</span>
+                    </label>
+                    <input type="range" id="naturalFreq" min="0.5" max="5" step="0.1" value="2.0">
+                </div>
+
+                <h2 style="margin-top: 30px;">实时状态</h2>
+
+                <div class="status-display">
+                    <div class="status-item">
+                        <div class="label">位移</div>
+                        <div class="value" id="displacementValue">0.00</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="label">速度</div>
+                        <div class="value" id="velocityValue">0.00</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="label">颤振频率</div>
+                        <div class="value" id="flutterFreqValue">--</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="label">阻尼比</div>
+                        <div class="value" id="dampingRatioValue">--</div>
+                    </div>
+                </div>
+
+                <div class="flutter-status stable" id="flutterStatus">
+                    系统稳定
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn-primary" id="saveSnapshot">保存快照</button>
+                    <button class="btn-secondary" id="resetSim">重置</button>
+                </div>
+
+                <h2 style="margin-top: 30px;">历史快照</h2>
+                <div class="snapshot-list" id="snapshotList">
+                    <div style="text-align: center; color: #666; padding: 20px;">暂无快照</div>
+                </div>
+
+                <div class="info-panel">
+                    <p><strong>说明：</strong></p>
+                    <p>本模拟使用简化非定常气动力模型和结构模态方程计算叶片颤振特性。调节风速和攻角观察颤振边界和极限环振荡现象。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="aeroelastic_framework.js"></script>
+    <script src="simulation.js"></script>
+</body>
+</html>

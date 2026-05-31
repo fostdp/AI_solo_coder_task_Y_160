@@ -1,0 +1,13 @@
+node_modules
+dist
+*.log
+.env
+.env.local
+.DS_Store
+*.db
+*.sqlite
+coverage
+.vscode
+.idea
+*.swp
+*.swo

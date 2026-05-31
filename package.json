@@ -1,0 +1,29 @@
+{
+  "name": "flutter-simulation",
+  "version": "2.0.0",
+  "description": "风力发电机叶片颤振模拟 - 工程化版本",
+  "type": "module",
+  "scripts": {
+    "dev": "node server/ssr-server.js",
+    "build": "npm run build:client && npm run build:server",
+    "build:client": "vite build --outDir dist/client",
+    "build:server": "cross-env BUILD_TARGET=ssr vite build --outDir dist/server --ssr src/entry-server.js",
+    "start": "cross-env NODE_ENV=production node server/ssr-server.js",
+    "preview": "npm run build && npm run start",
+    "api": "node server/api-server.js",
+    "test:unit": "node test_framework.js",
+    "test:e2e": "node test_verification.js"
+  },
+  "dependencies": {
+    "compression": "^1.7.5",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "sql.js": "^1.14.1",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "cross-env": "^7.0.3",
+    "vite": "^6.0.7"
+  }
+}
